@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador Metodológico UNASAM | Títulos, POH, Operacionalización, Matriz y Modelo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & Merriweather -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        unasam: {
+                            navy: '#002B5B',
+                            dark: '#0A192F',
+                            blue: '#004A99',
+                            light: '#EBF3FA',
+                            gold: '#D4AF37',
+                            goldLight: '#FBF6E3',
+                            goldDark: '#AA8A23'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #F4F7FA;
+        }
+        .unasam-header {
+            background: linear-gradient(135deg, #001B3A 0%, #002B5B 55%, #004A99 100%);
+            border-bottom: 4px solid #D4AF37;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: #ffffff !important; color: #000000 !important; }
+            .unasam-header { background: #002B5B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .print-card { border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
+            section.hidden { display: block !important; margin-bottom: 2rem; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- ENCABEZADO INSTITUCIONAL UNASAM + BARRA DE VENTANAS -->
+    <header class="unasam-header text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-unasam-navy/90 border-2 border-unasam-gold flex flex-col items-center justify-center shrink-0">
+                        <i data-lucide="landmark" class="w-6 h-6 text-unasam-gold"></i>
+                        <span class="text-[8px] font-bold tracking-widest text-unasam-gold mt-0.5">UNASAM</span>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="bg-unasam-gold text-unasam-dark text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                                Escuela Profesional de Administración
+                            </span>
+                            <span class="text-xs text-slate-200">
+                                Universidad Nacional Santiago Antúnez de Mayolo
+                            </span>
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+                            Tituladora, POH y Tablas Claves de Investigación
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Ejemplos rápidos y limpieza -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" onclick="cargarEjemplo('summys')" class="px-3 py-2 text-xs font-semibold bg-unasam-gold hover:bg-unasam-goldDark text-unasam-dark rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Ej. Pollería Summy's
+                    </button>
+                    <button type="button" onclick="cargarEjemplo('coaching')" class="px-3 py-2 text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-unasam-gold/40 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="presentation" class="w-3.5 h-3.5 text-unasam-gold"></i> Ej. Pizarra (Coaching)
+                    </button>
+                    <button type="button" onclick="cargarEjemplo('multivariado')" class="px-3 py-2 text-xs font-medium bg-white/10 hover:bg-white/20 text-white border border-unasam-gold/40 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-unasam-gold"></i> Ej. Multivariado
+                    </button>
+                    <button type="button" onclick="limpiarFormulario()" class="px-3 py-2 text-xs font-medium bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-400/30 rounded-xl transition flex items-center gap-1.5" title="Limpiar todos los campos">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Limpiar
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRA DE NAVEGACIÓN POR VENTANAS INDEPENDIENTES -->
+            <nav class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 no-print">
+                <div class="flex flex-wrap items-center gap-1.5 bg-unasam-dark/60 p-1.5 rounded-2xl border border-white/10">
+                    <button type="button" id="navBtnConfig" onclick="cambiarVentana('config')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-unasam-gold text-unasam-dark shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> 1. Configurar Datos
+                    </button>
+                    <button type="button" id="navBtnProyecto" onclick="cambiarVentana('proyecto')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-unasam-gold"></i> 2. Títulos y POH
+                    </button>
+                    <button type="button" id="navBtnOper" onclick="cambiarVentana('operacionalizacion')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+                        <i data-lucide="list-tree" class="w-3.5 h-3.5 text-unasam-gold"></i> 3. Operacionalización
+                    </button>
+                    <button type="button" id="navBtnMatriz" onclick="cambiarVentana('matriz')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+                        <i data-lucide="table-2" class="w-3.5 h-3.5 text-unasam-gold"></i> 4. Matriz Consistencia
+                    </button>
+                    <button type="button" id="navBtnModelo" onclick="cambiarVentana('modelo')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+                        <i data-lucide="network" class="w-3.5 h-3.5 text-unasam-gold"></i> 5. Modelo Gráfico
+                    </button>
+                    <button type="button" id="navBtnTeoria" onclick="cambiarVentana('teoria')" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5 text-unasam-gold"></i> 6. Autores
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="copiarTodoWord()" class="px-3 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-unasam-gold/50 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-unasam-gold"></i> Copiar Word
+                    </button>
+                    <button type="button" onclick="window.print()" class="px-3 py-2 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="printer" class="w-3.5 h-3.5 text-rose-300"></i> PDF
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 flex items-center gap-3 bg-unasam-navy text-white px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-unasam-gold no-print">
+        <i id="toastIcon" data-lucide="check-circle-2" class="w-5 h-5 text-unasam-gold"></i>
+        <span id="toastText" class="text-sm font-medium">Listo</span>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL POR VENTANAS SEPARADAS -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7">
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 1: CONFIGURACIÓN DE VARIABLES Y DATOS DEL PROYECTO      -->
+        <!-- =============================================================== -->
+        <section id="ventanaConfig" class="space-y-6 no-print">
+
+            <!-- Guía rápida desplegable -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-unasam-light text-unasam-navy flex items-center justify-center shrink-0">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-unasam-navy">Ventana 1: Configuración de Variables y Delimitación</h2>
+                        <p class="text-xs text-slate-500">Completa tus variables y dimensiones; el sistema generará cada módulo en su propia ventana.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleAyuda()" class="px-3 py-1.5 text-xs font-semibold bg-unasam-goldLight text-unasam-navy border border-unasam-gold/50 rounded-xl hover:bg-unasam-gold/30 transition flex items-center gap-1.5">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5 text-unasam-goldDark"></i> ¿Qué escribir aquí?
+                </button>
+            </div>
+
+            <div id="panelAyuda" class="hidden bg-unasam-light/80 border border-unasam-blue/25 rounded-2xl p-4 text-xs text-slate-700 space-y-1.5 leading-relaxed">
+                <p class="font-bold text-unasam-navy flex items-center gap-1.5">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-unasam-goldDark"></i> Recomendaciones para un resultado impecable:
+                </p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Escribe el nombre limpio de cada variable (por ejemplo: <em>Clima organizacional</em> o <em>Desempeño laboral</em>), sin agregar verbos ni adjetivos calificativos.</li>
+                    <li>Separa las dimensiones mediante comas (por ejemplo: <em>Liderazgo directivo, Comunicación interna, Motivación laboral</em>).</li>
+                    <li>No te preocupes si escribes en mayúsculas o dejas comas de más; el motor corrige la ortografía y gramática automáticamente.</li>
+                </ul>
+            </div>
+
+            <!-- Cuadrícula organizada en 2 columnas equilibradas -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- Bloque Izquierdo: Enfoque y Variables -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                    <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-unasam-navy flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-unasam-navy text-unasam-gold flex items-center justify-center text-xs font-bold">A</span>
+                            Enfoque y Variables de Estudio
+                        </h3>
+                        <span class="text-[11px] font-medium text-slate-400">Paso 1</span>
+                    </div>
+
+                    <!-- Alcance (Correlacional o Explicativo) -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">1. Alcance de la investigación</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" id="btnAlcanceCorr" onclick="setAlcance('correlacional')" class="p-3 rounded-xl border-2 border-unasam-navy bg-unasam-light text-unasam-navy text-left transition">
+                                <div class="text-xs font-bold flex items-center justify-between">
+                                    Correlacional
+                                    <i data-lucide="git-compare-arrows" class="w-4 h-4 text-unasam-blue"></i>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-1 leading-tight">Relación o asociación entre variables.</p>
+                            </button>
+                            <button type="button" id="btnAlcanceExp" onclick="setAlcance('explicativo')" class="p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-left transition">
+                                <div class="text-xs font-bold flex items-center justify-between">
+                                    Explicativo
+                                    <i data-lucide="trending-up" class="w-4 h-4 text-slate-400"></i>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-tight">Influencia o incidencia de X sobre Y.</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Cantidad de variables -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold text-slate-700">2. Número de variables</label>
+                        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" id="btnEstBi" onclick="setEstructura('bivariado')" class="py-2 px-3 rounded-lg bg-white shadow-xs text-xs font-bold text-unasam-navy transition">
+                                Bivariado (2 variables)
+                            </button>
+                            <button type="button" id="btnEstMulti" onclick="setEstructura('multivariado')" class="py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-unasam-navy transition">
+                                Multivariado (3+ variables)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Variable(s) Independiente(s) X -->
+                    <div class="p-4 bg-unasam-light/60 rounded-xl border border-unasam-blue/20 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label id="lblTituloVarX" class="text-xs font-bold text-unasam-navy flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-unasam-navy"></span> Variable 1 (X) y dimensiones
+                            </label>
+                            <button type="button" id="btnAgregarX" onclick="agregarVarX()" class="hidden text-[11px] font-semibold bg-unasam-navy hover:bg-unasam-blue text-white px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3 h-3"></i> Agregar variable
+                            </button>
+                        </div>
+                        <div id="contenedorVarsX" class="space-y-2.5">
+                            <!-- Campos dinámicos X -->
+                        </div>
+                    </div>
+
+                    <!-- Variable Dependiente Y -->
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2.5">
+                        <label id="lblTituloVarY" class="text-xs font-bold text-unasam-blue flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-unasam-gold"></span> Variable 2 (Y) y dimensiones
+                        </label>
+                        <input type="text" id="inputVarY" oninput="actualizarTodo()" placeholder="Ej. Desempeño laboral"
+                               class="w-full bg-white border border-slate-300 text-slate-900 text-xs rounded-lg p-2.5 focus:ring-2 focus:ring-unasam-blue outline-none font-medium">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-600 mb-1">
+                                Dimensiones de Variable 2 <span class="text-slate-400">(separadas por coma)</span>
+                            </label>
+                            <input type="text" id="inputDimsY" oninput="actualizarTodo()" placeholder="Ej. Productividad, Calidad del servicio, Trabajo en equipo"
+                                   class="w-full bg-white border border-slate-300 text-slate-800 text-xs rounded-lg p-2 focus:ring-2 focus:ring-unasam-blue outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque Derecho: Delimitación, Definiciones y Estilo -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5 flex flex-col justify-between">
+                    <div class="space-y-5">
+                        <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-unasam-navy flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-lg bg-unasam-blue text-white flex items-center justify-center text-xs font-bold">B</span>
+                                Delimitación, Conceptos y Redacción
+                            </h3>
+                            <span class="text-[11px] font-medium text-slate-400">Paso 2</span>
+                        </div>
+
+                        <!-- Delimitación del estudio -->
+                        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                            <span class="text-xs font-bold text-unasam-navy flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-unasam-goldDark"></i> Delimitación del estudio (UNASAM)
+                            </span>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="inputOrganizacion" class="block text-[11px] font-medium text-slate-600 mb-1">Organización / empresa / rubro</label>
+                                    <input type="text" id="inputOrganizacion" oninput="actualizarTodo()" placeholder="Ej. Pollería Summy's"
+                                           class="w-full bg-white border border-slate-300 text-xs rounded-lg p-2 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                </div>
+                                <div>
+                                    <label for="inputPoblacion" class="block text-[11px] font-medium text-slate-600 mb-1">Población o unidad de análisis</label>
+                                    <input type="text" id="inputPoblacion" oninput="actualizarTodo()" placeholder="Ej. los colaboradores"
+                                           class="w-full bg-white border border-slate-300 text-xs rounded-lg p-2 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="inputGeografia" class="block text-[11px] font-medium text-slate-600 mb-1">Lugar / ubicación geográfica</label>
+                                    <input type="text" id="inputGeografia" oninput="actualizarTodo()" placeholder="Ej. Huaraz, Áncash"
+                                           class="w-full bg-white border border-slate-300 text-xs rounded-lg p-2 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                </div>
+                                <div>
+                                    <label for="inputAnio" class="block text-[11px] font-medium text-slate-600 mb-1">Año o período</label>
+                                    <input type="text" id="inputAnio" oninput="actualizarTodo()" placeholder="Ej. 2026"
+                                           class="w-full bg-white border border-slate-300 text-xs rounded-lg p-2 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Estilo de preguntas y conector -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="estiloEspecificas" class="block text-[11px] font-semibold text-slate-700 mb-1">Formulación específica</label>
+                                <select id="estiloEspecificas" onchange="actualizarTodo()" class="w-full bg-white border border-slate-300 text-slate-800 text-xs rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                    <option value="cruce">Cruce analítico (Dims X vs Dims Y)</option>
+                                    <option value="variable">Desagregación (Dims X vs Variable Y)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="conectorPrincipal" class="block text-[11px] font-semibold text-slate-700 mb-1">Conector metodológico</label>
+                                <select id="conectorPrincipal" onchange="actualizarTodo()" class="w-full bg-white border border-slate-300 text-slate-800 text-xs rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-unasam-navy">
+                                    <!-- Opciones dinámicas -->
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botón principal para avanzar a la Ventana 2 -->
+                    <div class="pt-2">
+                        <button type="button" onclick="generarYVerResultados()" class="w-full py-3 px-4 bg-unasam-navy hover:bg-unasam-blue text-white font-semibold text-xs sm:text-sm rounded-xl shadow-md border-b-2 border-unasam-gold transition flex items-center justify-center gap-2">
+                            <i data-lucide="wand-2" class="w-4 h-4 text-unasam-gold"></i> Generar y ver Títulos y POH &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 2: TÍTULOS Y POH (PROBLEMAS, OBJETIVOS E HIPÓTESIS)     -->
+        <!-- =============================================================== -->
+        <section id="ventanaProyecto" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-7 print-card">
+                
+                <!-- Encabezado del documento con navegación rápida -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b-2 border-unasam-gold">
+                    <div>
+                        <p class="text-xs font-bold text-unasam-navy">Universidad Nacional Santiago Antúnez de Mayolo</p>
+                        <p class="text-xs text-unasam-blue font-medium">Escuela Profesional de Administración • Ventana 2: Títulos y POH</p>
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                        <span id="etiquetaAlcance" class="px-3 py-1 rounded-full text-xs font-semibold bg-unasam-light text-unasam-navy border border-unasam-blue/20">
+                            Alcance correlacional • Diseño bivariado
+                        </span>
+                        <button type="button" onclick="cambiarVentana('config')" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition flex items-center gap-1">
+                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Editar datos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 0. Selector de 3 Opciones de Título -->
+                <div class="bg-unasam-goldLight/40 border border-unasam-gold/60 rounded-2xl p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-unasam-navy flex items-center gap-1.5">
+                            <i data-lucide="award" class="w-4 h-4 text-unasam-goldDark"></i> Opciones de título del proyecto (haz clic para elegir tu favorito)
+                        </span>
+                        <div class="flex items-center gap-2">
+                            <span id="semaforoPalabras" class="text-[11px] font-semibold"></span>
+                            <button type="button" onclick="copiarSoloTitulo()" class="no-print text-xs font-semibold text-unasam-blue hover:underline flex items-center gap-1">
+                                <i data-lucide="copy" class="w-3 h-3"></i> Copiar título
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="contenedorOpcionesTitulo" class="space-y-2">
+                        <!-- 3 tarjetas seleccionables -->
+                    </div>
+                </div>
+
+                <!-- 1. Planteamiento del Problema -->
+                <div class="space-y-3 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/90">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="font-bold text-unasam-navy text-sm flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-unasam-navy text-unasam-gold flex items-center justify-center text-xs font-bold">1</span>
+                            Planteamiento del problema
+                        </h3>
+                        <span class="text-[11px] text-slate-500">Ref. Hernández Sampieri & Vara Horna</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h4 class="text-xs font-bold text-unasam-blue">1.1. Problema general:</h4>
+                        <p id="outProblemaGen" class="font-serif text-sm text-slate-900 bg-white p-3.5 rounded-xl border-l-4 border-unasam-navy leading-relaxed"></p>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-xs font-bold text-unasam-blue">1.2. Problemas específicos:</h4>
+                        <ul id="outProblemasEsp" class="space-y-2 text-xs sm:text-[13px] text-slate-800"></ul>
+                    </div>
+                </div>
+
+                <!-- 2. Objetivos de la Investigación -->
+                <div class="space-y-3 bg-slate-50/80 p-5 rounded-2xl border border-slate-200/90">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h3 class="font-bold text-unasam-navy text-sm flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-unasam-blue text-white flex items-center justify-center text-xs font-bold">2</span>
+                            Objetivos de la investigación
+                        </h3>
+                        <span class="text-[11px] text-slate-500">Ref. César Bernal & Vara Horna</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h4 class="text-xs font-bold text-unasam-blue">2.1. Objetivo general:</h4>
+                        <p id="outObjetivoGen" class="font-serif text-sm text-slate-900 bg-white p-3.5 rounded-xl border-l-4 border-unasam-blue leading-relaxed"></p>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-xs font-bold text-unasam-blue">2.2. Objetivos específicos:</h4>
+                        <ul id="outObjetivosEsp" class="space-y-2 text-xs sm:text-[13px] text-slate-800"></ul>
+                    </div>
+                </div>
+
+                <!-- 3. Hipótesis de la Investigación -->
+                <div class="space-y-3 bg-unasam-goldLight/30 p-5 rounded-2xl border border-unasam-gold/50">
+                    <div class="flex items-center justify-between border-b border-unasam-gold/30 pb-2">
+                        <h3 class="font-bold text-unasam-navy text-sm flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-unasam-gold text-unasam-dark flex items-center justify-center text-xs font-bold">3</span>
+                            Hipótesis de la investigación
+                        </h3>
+                        <span class="text-[11px] text-slate-600">Ref. Vera Obeso & Luis Villanueva</span>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <h4 class="text-xs font-bold text-unasam-navy">3.1. Hipótesis general:</h4>
+                        <p id="outHipotesisGen" class="font-serif text-sm text-slate-900 bg-white p-3.5 rounded-xl border-l-4 border-unasam-gold leading-relaxed"></p>
+                        <p id="outHipotesisNula" class="text-xs text-slate-600 bg-white/80 px-3.5 py-2 rounded-lg border border-slate-200 italic"></p>
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-xs font-bold text-unasam-navy">3.2. Hipótesis específicas:</h4>
+                        <ul id="outHipotesisEsp" class="space-y-2 text-xs sm:text-[13px] text-slate-800"></ul>
+                    </div>
+                </div>
+
+                <!-- Barra de navegación inferior entre ventanas -->
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <button type="button" onclick="cambiarVentana('config')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        &larr; Anterior: Configurar Datos
+                    </button>
+                    <button type="button" onclick="cambiarVentana('operacionalizacion')" class="px-4 py-2 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition">
+                        Siguiente: Tabla de Operacionalización &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 3: OPERACIONALIZACIÓN DE VARIABLES (FORMATO APA TESIS)  -->
+        <!-- =============================================================== -->
+        <section id="ventanaOperacionalizacion" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5 print-card">
+                <div class="border-b-2 border-unasam-gold pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-unasam-navy">Ventana 3: Tabla de Operacionalización de Variables</h3>
+                        <p class="text-xs text-slate-500">Indicadores observables específicos por dimensión • Puedes hacer clic sobre cualquier celda para editarla directamente</p>
+                    </div>
+                    <span class="text-[11px] font-semibold bg-unasam-navy text-unasam-gold px-2.5 py-1 rounded-lg">
+                        Formato Tesis UNASAM
+                    </span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-left border-collapse border-t-2 border-b-2 border-slate-800 min-w-[760px]">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-900 font-bold bg-slate-50/70">
+                                <th class="py-3 px-3 w-[16%] text-center">Variables</th>
+                                <th class="py-3 px-3 w-[32%] text-center">Definición conceptual</th>
+                                <th class="py-3 px-3 w-[20%] text-center">Dimensiones</th>
+                                <th class="py-3 px-3 w-[32%] text-center">Indicadores observables</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoOperacionalizacion" class="text-slate-800">
+                            <!-- Filas generadas con rowspan -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <button type="button" onclick="cambiarVentana('proyecto')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        &larr; Anterior: Títulos y POH
+                    </button>
+                    <button type="button" onclick="cambiarVentana('matriz')" class="px-4 py-2 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition">
+                        Siguiente: Matriz de Consistencia &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 4: MATRIZ DE CONSISTENCIA (1RA PERSONA, AFIRMACIÓN)     -->
+        <!-- =============================================================== -->
+        <section id="ventanaMatriz" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5 print-card">
+                <div class="border-b-2 border-unasam-gold pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-unasam-navy">Ventana 4: Matriz de Consistencia Metodológica</h3>
+                        <p class="text-xs text-slate-500">Hipótesis formuladas en primera persona del plural, afirmación y tiempo presente (lineamiento de asesoría)</p>
+                    </div>
+                    <span class="text-[11px] font-semibold bg-unasam-navy text-unasam-gold px-2.5 py-1 rounded-lg">
+                        1ra Persona • Afirmación • Presente
+                    </span>
+                </div>
+
+                <div class="bg-unasam-light/60 p-3.5 rounded-xl border border-unasam-blue/20 text-xs">
+                    <span class="font-bold text-unasam-navy">Título del proyecto: </span>
+                    <span id="matrizTitulo" class="font-medium text-slate-800"></span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-[11px] text-left border-collapse border border-slate-300 min-w-[820px]">
+                        <thead>
+                            <tr class="bg-unasam-navy text-white text-[11px] font-semibold">
+                                <th class="border border-slate-400 p-2.5 w-1/5">Problemas</th>
+                                <th class="border border-slate-400 p-2.5 w-1/5">Objetivos</th>
+                                <th class="border border-slate-400 p-2.5 w-1/5">Hipótesis (1ra persona, afirmación, presente)</th>
+                                <th class="border border-slate-400 p-2.5 w-1/5">Variables y dimensiones</th>
+                                <th class="border border-slate-400 p-2.5 w-1/5">Metodología sugerida</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoMatriz" class="divide-y divide-slate-200 text-slate-800">
+                            <!-- Filas dinámicas -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <button type="button" onclick="cambiarVentana('operacionalizacion')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        &larr; Anterior: Operacionalización
+                    </button>
+                    <button type="button" onclick="cambiarVentana('modelo')" class="px-4 py-2 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition">
+                        Siguiente: Modelo Gráfico &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 5: MODELO GRÁFICO DE LA INVESTIGACIÓN                   -->
+        <!-- =============================================================== -->
+        <section id="ventanaModelo" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5 print-card">
+                <div class="border-b-2 border-unasam-gold pb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-unasam-navy">Ventana 5: Modelo Gráfico Teórico-Operacional de la Tesis</h3>
+                        <p class="text-xs text-slate-500">Esquema visual de variables, dimensiones y contraste de hipótesis (HG, H1, H2, H3)</p>
+                    </div>
+                    <button type="button" onclick="descargarModeloSVG()" class="px-3 py-1.5 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition flex items-center gap-1.5 no-print">
+                        <i data-lucide="download" class="w-3.5 h-3.5 text-unasam-gold"></i> Descargar gráfico (SVG)
+                    </button>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-x-auto flex justify-center">
+                    <div id="contenedorModeloSVG" class="w-full min-w-[680px]">
+                        <!-- Diagrama SVG generado dinámicamente -->
+                    </div>
+                </div>
+
+                <div class="bg-unasam-light/60 border border-unasam-blue/20 rounded-xl p-3.5 text-xs text-slate-700 flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 text-unasam-blue shrink-0 mt-0.5"></i>
+                    <p id="leyendaModeloGrafico">
+                        Interpretación del modelo gráfico según el alcance seleccionado.
+                    </p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <button type="button" onclick="cambiarVentana('matriz')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        &larr; Anterior: Matriz Consistencia
+                    </button>
+                    <button type="button" onclick="cambiarVentana('teoria')" class="px-4 py-2 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition">
+                        Siguiente: Fundamento de Autores &rarr;
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- VENTANA 6: SUSTENTO TEÓRICO DE LOS AUTORES                      -->
+        <!-- =============================================================== -->
+        <section id="ventanaTeoria" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-5">
+                <div class="border-b-2 border-unasam-gold pb-3">
+                    <h3 class="text-base font-bold text-unasam-navy">Ventana 6: Fundamento Metodológico y Autores Referenciados</h3>
+                    <p class="text-xs text-slate-500">Sustento bibliográfico aplicado en la redacción y estructura del proyecto</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="p-4 rounded-2xl bg-unasam-light/60 border border-unasam-blue/20 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-unasam-navy">1. Roberto Hernández Sampieri</span>
+                            <span class="text-[11px] font-semibold bg-unasam-navy text-white px-2 py-0.5 rounded">Rutas Cuantitativas</span>
+                        </div>
+                        <p class="italic text-unasam-blue">Metodología de la investigación: las rutas cuantitativa, cualitativa y mixta</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Define el rigor sintáctico de los alcances correlacional y explicativo, asegurando preguntas medibles, libres de ambigüedad y con coherencia directa hacia las hipótesis.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-unasam-light/60 border border-unasam-blue/20 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-unasam-navy">2. Arístides Vara Horna</span>
+                            <span class="text-[11px] font-semibold bg-unasam-navy text-white px-2 py-0.5 rounded">7 Pasos y Matriz</span>
+                        </div>
+                        <p class="italic text-unasam-blue">Desde la idea hasta la sustentación: Siete pasos para una tesis exitosa</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Orienta la congruencia matricial y el cruce analítico entre dimensiones de la variable independiente y dependiente para evitar repeticiones mecánicas.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-unasam-light/60 border border-unasam-blue/20 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-unasam-navy">3. Luis Vera Obeso</span>
+                            <span class="text-[11px] font-semibold bg-unasam-navy text-white px-2 py-0.5 rounded">Enfoque Fáctico-Racional</span>
+                        </div>
+                        <p class="italic text-unasam-blue">Metodología de la investigación científica: un enfoque fáctico-racional</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Aporta la contextualización empírica en organizaciones reales de Áncash y la articulación lógica de indicadores observables.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-unasam-light/60 border border-unasam-blue/20 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-unasam-navy">4. César Augusto Bernal</span>
+                            <span class="text-[11px] font-semibold bg-unasam-navy text-white px-2 py-0.5 rounded">Ciencias Administrativas</span>
+                        </div>
+                        <p class="italic text-unasam-blue">Metodología de la investigación: administración, economía y humanidades</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Establece verbos operativos precisos para las ciencias empresariales y el diseño de tablas de operacionalización de variables.
+                        </p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-unasam-goldLight/80 border border-unasam-gold/60 space-y-1.5 md:col-span-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sm text-unasam-navy">5. Luis Villanueva</span>
+                            <span class="text-[11px] font-semibold bg-unasam-gold text-unasam-dark px-2 py-0.5 rounded">Guía UNASAM</span>
+                        </div>
+                        <p class="italic text-unasam-goldDark font-medium">Lineamientos de Investigación • Escuela Profesional de Administración (UNASAM)</p>
+                        <p class="text-slate-700 leading-relaxed">
+                            Integra la delimitación institucional exacta exigida en la UNASAM (variables, población, organización, ubicación geográfica y año) en cada enunciado del proyecto.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+                    <button type="button" onclick="cambiarVentana('modelo')" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+                        &larr; Anterior: Modelo Gráfico
+                    </button>
+                    <button type="button" onclick="cambiarVentana('config')" class="px-4 py-2 text-xs font-semibold bg-unasam-navy hover:bg-unasam-blue text-white rounded-xl transition">
+                        Volver a Configurar Datos
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- PIE DE PÁGINA / CRÉDITOS -->
+    <footer class="bg-unasam-dark text-slate-300 border-t-4 border-unasam-gold mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white/5 rounded-2xl border border-unasam-gold/30 p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-center md:text-left">
+                    <div class="w-10 h-10 rounded-xl bg-unasam-gold text-unasam-dark flex items-center justify-center shrink-0">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[11px] font-semibold bg-unasam-gold text-unasam-dark px-2 py-0.5 rounded">
+                            Créditos académicos
+                        </span>
+                        <p id="textoCreditos" contenteditable="true" class="text-xs sm:text-sm font-semibold text-white mt-1 outline-none focus:bg-white/10 focus:px-2 rounded transition">
+                            Desarrollado por: Mercedes Abigail Melani Montoya Ita | Escuela Profesional de Administración - UNASAM | Huaraz, 2026
+                        </p>
+                    </div>
+                </div>
+                <div class="text-xs text-slate-400 text-center md:text-right shrink-0">
+                    <div class="font-semibold text-unasam-gold">Proyecto: tituladora-POH-tablasclaves</div>
+                    <div>Facultad de Administración y Turismo • UNASAM</div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- LÓGICA INTEGRAL EN JAVASCRIPT -->
+    <script>
+        let app = {
+            alcance: 'correlacional',     // 'correlacional' | 'explicativo'
+            estructura: 'bivariado',      // 'bivariado' | 'multivariado'
+            tituloSeleccionadoIdx: 0,
+            titulosGenerados: [],
+            varsX: [
+                { nombre: 'Clima organizacional', dimensiones: 'Liderazgo directivo, Comunicación interna, Motivación laboral' }
+            ]
+        };
+
+        const CONECTORES = {
+            correlacional: [
+                { id: 'relaciona', verboInf: 'Determinar la relación entre', frasePreg: 'se relaciona con', sustantivo: 'Relación' },
+                { id: 'asocia', verboInf: 'Establecer la asociación entre', frasePreg: 'se asocia con', sustantivo: 'Asociación' },
+                { id: 'vincula', verboInf: 'Identificar el vínculo entre', frasePreg: 'se vincula con', sustantivo: 'Vínculo' }
+            ],
+            explicativo: [
+                { id: 'influye', verboInf: 'Determinar la influencia de', frasePreg: 'influye en', sustantivo: 'Influencia' },
+                { id: 'incide', verboInf: 'Analizar la incidencia de', frasePreg: 'incide en', sustantivo: 'Incidencia' },
+                { id: 'determina', verboInf: 'Evaluar el efecto de', frasePreg: 'determina', sustantivo: 'Efecto' }
+            ]
+        };
+
+        const NOMBRES_PROPIOS = {
+            'unasam': 'UNASAM',
+            'huaraz': 'Huaraz',
+            'ancash': 'Áncash',
+            'áncash': 'Áncash',
+            'peru': 'Perú',
+            'perú': 'Perú',
+            'summy\'s': 'Summy\'s',
+            'summys': 'Summy\'s',
+            'mype': 'MYPE',
+            'mypes': 'MYPES',
+            'tic': 'TIC',
+            'tics': 'TICS',
+            'sunat': 'SUNAT',
+            'erp': 'ERP',
+            'iso': 'ISO',
+            'igv': 'IGV',
+            'coaching': 'Coaching'
+        };
+
+        function refrescarIconos() {
+            try {
+                if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn('Iconos no cargados:', e);
+            }
+        }
+
+        window.onload = function() {
+            refrescarIconos();
+            poblarConectores();
+            cargarEjemplo('summys', false);
+        };
+
+        function toggleAyuda() {
+            document.getElementById('panelAyuda').classList.toggle('hidden');
+        }
+
+        function poblarConectores() {
+            const sel = document.getElementById('conectorPrincipal');
+            const lista = CONECTORES[app.alcance];
+            sel.innerHTML = lista.map((c, i) => `<option value="${i}">${c.sustantivo} (${c.frasePreg})</option>`).join('');
+        }
+
+        function setAlcance(nuevoAlcance) {
+            app.alcance = nuevoAlcance;
+            const btnC = document.getElementById('btnAlcanceCorr');
+            const btnE = document.getElementById('btnAlcanceExp');
+
+            if (nuevoAlcance === 'correlacional') {
+                btnC.className = 'p-3 rounded-xl border-2 border-unasam-navy bg-unasam-light text-unasam-navy text-left transition';
+                btnE.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-left transition';
+            } else {
+                btnE.className = 'p-3 rounded-xl border-2 border-unasam-navy bg-unasam-light text-unasam-navy text-left transition';
+                btnC.className = 'p-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-left transition';
+            }
+            poblarConectores();
+            actualizarEtiquetasVars();
+            actualizarTodo();
+        }
+
+        function setEstructura(nuevaEst) {
+            app.estructura = nuevaEst;
+            const btnB = document.getElementById('btnEstBi');
+            const btnM = document.getElementById('btnEstMulti');
+            const btnAdd = document.getElementById('btnAgregarX');
+
+            if (nuevaEst === 'bivariado') {
+                btnB.className = 'py-2 px-3 rounded-lg bg-white shadow-xs text-xs font-bold text-unasam-navy transition';
+                btnM.className = 'py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-unasam-navy transition';
+                btnAdd.classList.add('hidden');
+                app.varsX = [app.varsX[0] || { nombre: '', dimensiones: '' }];
+            } else {
+                btnM.className = 'py-2 px-3 rounded-lg bg-white shadow-xs text-xs font-bold text-unasam-navy transition';
+                btnB.className = 'py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-unasam-navy transition';
+                btnAdd.classList.remove('hidden');
+                if (app.varsX.length < 2) {
+                    app.varsX.push({ nombre: '', dimensiones: '' });
+                }
+            }
+            actualizarEtiquetasVars();
+            renderizarVarsX();
+            actualizarTodo();
+        }
+
+        function actualizarEtiquetasVars() {
+            const lblX = document.getElementById('lblTituloVarX');
+            const lblY = document.getElementById('lblTituloVarY');
+            if (app.estructura === 'bivariado') {
+                lblX.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-unasam-navy"></span> ${app.alcance === 'explicativo' ? 'Variable independiente (X)' : 'Variable 1 (X)'} y dimensiones`;
+                lblY.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-unasam-gold"></span> ${app.alcance === 'explicativo' ? 'Variable dependiente (Y)' : 'Variable 2 (Y)'} y dimensiones`;
+            } else {
+                lblX.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-unasam-navy"></span> Variables independientes (X1, X2, Xn) y dimensiones`;
+                lblY.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-unasam-gold"></span> Variable dependiente (Y) y dimensiones`;
+            }
+        }
+
+        function renderizarVarsX() {
+            const cont = document.getElementById('contenedorVarsX');
+            cont.innerHTML = '';
+
+            app.varsX.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-3 rounded-xl border border-slate-200 space-y-2';
+
+                const btnDel = (app.estructura === 'multivariado' && app.varsX.length > 2)
+                    ? `<button type="button" onclick="eliminarVarX(${idx})" class="text-rose-500 hover:bg-rose-50 p-1 rounded-lg transition" title="Quitar variable">
+                           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                       </button>`
+                    : '';
+
+                div.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold bg-unasam-navy text-unasam-gold px-2 py-0.5 rounded">X${idx + 1}</span>
+                        <input type="text" value="${item.nombre.replace(/"/g, '&quot;')}" oninput="actualizarVarX(${idx}, 'nombre', this.value)"
+                               placeholder="Nombre de la variable ${idx + 1}"
+                               class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-xs rounded-lg p-2 focus:bg-white focus:ring-2 focus:ring-unasam-navy outline-none font-medium">
+                        ${btnDel}
+                    </div>
+                    <div>
+                        <input type="text" value="${item.dimensiones.replace(/"/g, '&quot;')}" oninput="actualizarVarX(${idx}, 'dimensiones', this.value)"
+                               placeholder="Dimensiones separadas por coma (ej. Dim 1, Dim 2, Dim 3)"
+                               class="w-full bg-white border border-slate-200 text-slate-700 text-xs rounded-lg p-2 focus:ring-1 focus:ring-unasam-blue outline-none">
+                    </div>
+                `;
+                cont.appendChild(div);
+            });
+            refrescarIconos();
+        }
+
+        function actualizarVarX(idx, campo, val) {
+            app.varsX[idx][campo] = val;
+            actualizarTodo();
+        }
+
+        function agregarVarX() {
+            if (app.varsX.length >= 5) {
+                mostrarToast('Se recomienda un máximo de 5 variables independientes', true);
+                return;
+            }
+            app.varsX.push({ nombre: '', dimensiones: '' });
+            renderizarVarsX();
+            actualizarTodo();
+        }
+
+        function eliminarVarX(idx) {
+            app.varsX.splice(idx, 1);
+            renderizarVarsX();
+            actualizarTodo();
+        }
+
+        // MOTOR DE SANITIZACIÓN ORTOGRÁFICA Y GRAMATICAL
+        function sanitizarEntradaCruda(texto) {
+            if (!texto) return '';
+            return texto
+                .replace(/[\r\n\t]+/g, ' ')
+                .replace(/\s+/g, ' ')
+                .replace(/[,;:.!?¿¡]+$/g, '')
+                .replace(/^[,;:.!?¿¡]+/g, '')
+                .replace(/\s*,\s*/g, ', ')
+                .replace(/(,\s*){2,}/g, ', ')
+                .trim();
+        }
+
+        function normalizarTexto(texto, capitalizarInicio = false, esNombrePropio = false) {
+            const limpio = sanitizarEntradaCruda(texto);
+            if (!limpio) return '';
+
+            const palabras = limpio.split(' ').map((palabra, idx) => {
+                const match = palabra.match(/^([^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ']*)([a-zA-ZáéíóúüñÁÉÍÓÚÜÑ']+)([^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ']*)$/);
+                if (!match) return palabra.toLowerCase();
+
+                const [, pref, nucleo, suf] = match;
+                const lower = nucleo.toLowerCase();
+
+                if (NOMBRES_PROPIOS[lower]) {
+                    return pref + NOMBRES_PROPIOS[lower] + suf;
+                }
+                if (esNombrePropio) {
+                    const conectoresMenores = ['de', 'del', 'la', 'las', 'el', 'los', 'y', 'e', 'en', 'a', 'para', 'por', 'con', 'al'];
+                    if (idx > 0 && conectoresMenores.includes(lower)) {
+                        return pref + lower + suf;
+                    }
+                    return pref + lower.charAt(0).toUpperCase() + lower.slice(1) + suf;
+                }
+                return pref + lower + suf;
+            });
+
+            let resultado = palabras.join(' ');
+            if (capitalizarInicio && resultado.length > 0) {
+                resultado = resultado.charAt(0).toUpperCase() + resultado.slice(1);
+            }
+            return resultado;
+        }
+
+        function pulirOracionFinal(oracion) {
+            if (!oracion) return '';
+            return oracion
+                .replace(/\s+/g, ' ')
+                .replace(/\s+([,.;:?])/g, '$1')
+                .replace(/,+/g, ',')
+                .replace(/,\s*\./g, '.')
+                .replace(/,\s*\?/g, '?')
+                .replace(/\b(en|de|la|el|los|las)\s+\1\b/gi, '$1')
+                .replace(/\ben la en\b/gi, 'en la')
+                .replace(/\bde el\b/gi, 'del')
+                .replace(/\ba el\b/gi, 'al')
+                .trim();
+        }
+
+        function conArticulo(frase) {
+            const s = normalizarTexto(frase, false, false);
+            if (!s) return '';
+            if (/^(el|la|los|las)\s+/i.test(s)) return s;
+
+            const primera = s.split(' ')[0].toLowerCase();
+            const masc = ['clima', 'sistema', 'problema', 'programa', 'tema', 'plan', 'capital', 'análisis', 'estrés', 'liderazgo', 'desempeño', 'marketing', 'software', 'servicio', 'talento', 'compromiso', 'control', 'nivel', 'grado', 'manejo', 'dominio', 'coaching'];
+            const fem = ['gestión', 'calidad', 'productividad', 'satisfacción', 'motivación', 'comunicación', 'innovación', 'capacitación', 'cultura', 'imagen', 'rentabilidad', 'competitividad', 'eficiencia', 'eficacia', 'actitud', 'percepción', 'planificación', 'organización', 'dirección', 'auditoría', 'logística', 'inversión', 'tecnología', 'claridad', 'disposición', 'proactividad', 'responsabilidad', 'adaptabilidad', 'puntualidad', 'orientación'];
+
+            if (masc.includes(primera)) return `el ${s}`;
+            if (fem.includes(primera)) return `la ${s}`;
+            if (primera.endsWith('as')) return `las ${s}`;
+            if (primera.endsWith('os')) return `los ${s}`;
+            if (primera.endsWith('a') || primera.endsWith('ción') || primera.endsWith('sión') || primera.endsWith('dad') || primera.endsWith('tad')) {
+                return `la ${s}`;
+            }
+            return `el ${s}`;
+        }
+
+        function deConArticulo(frase) {
+            const art = conArticulo(frase);
+            return art.startsWith('el ') ? 'del ' + art.slice(3) : 'de ' + art;
+        }
+
+        function unirListaConY(lista, usarArt = true) {
+            const arr = lista.map(v => usarArt ? conArticulo(v) : normalizarTexto(v, false, false));
+            if (arr.length === 1) return arr[0];
+            const ult = arr[arr.length - 1];
+            const prev = arr.slice(0, -1).join(', ');
+            const conj = /^(i|hi)/i.test(ult.trim()) ? ' e ' : ' y ';
+            return `${prev}${conj}${ult}`;
+        }
+
+        function parsearDims(str) {
+            if (!str) return [];
+            return str
+                .split(/[,;]+/)
+                .map(d => normalizarTexto(d, false, false))
+                .filter(d => d.length > 0);
+        }
+
+        function contarPalabras(texto) {
+            return texto.trim().split(/\s+/).filter(w => w.replace(/[.,;:¿?¡!()"]/g, '').length > 0).length;
+        }
+
+        // BANCO DE DEFINICIONES CONCEPTUALES CON CITAS APA 7 (CIENCIAS ADMINISTRATIVAS)
+        const BANCO_DEFINICIONES_VAR = [
+            {
+                claves: ['clima organizacional', 'clima laboral', 'ambiente laboral'],
+                definicion: 'Conjunto de propiedades medibles del ambiente de trabajo percibidas directa o indirectamente por las personas que laboran en la organización, influyendo en su motivación y comportamiento (Chiavenato, 2019).'
+            },
+            {
+                claves: ['desempeno laboral', 'desempeño laboral', 'rendimiento laboral'],
+                definicion: 'Grado de cumplimiento efectivo de las tareas, funciones y responsabilidades asignadas a un trabajador, evaluado en términos de metas logradas y comportamientos observables en el entorno organizacional (Chiavenato, 2009; Robbins & Judge, 2013).'
+            },
+            {
+                claves: ['coaching', 'acompanamiento', 'acompañamiento'],
+                definicion: 'Proceso de acompañamiento estructurado orientado al desarrollo del potencial, las competencias, actitudes y capacidades de los trabajadores, con el fin de mejorar su desempeño y alcanzar objetivos organizacionales y personales (Whitmore, 2003; Flaherty, 1999).'
+            },
+            {
+                claves: ['liderazgo', 'liderazgo transformacional'],
+                definicion: 'Capacidad de influir, motivar y facultar a un grupo de personas para que contribuyan voluntaria y entusiastamente al logro de las metas y visión institucional (Robbins & Coulter, 2018).'
+            },
+            {
+                claves: ['cultura organizacional'],
+                definicion: 'Sistema de significados, valores, creencias y normas compartidas por los miembros de una organización que distingue su identidad y orienta su conducta interna y externa (Schein, 2017).'
+            },
+            {
+                claves: ['capacitacion', 'capacitación', 'formacion', 'formación'],
+                definicion: 'Proceso educativo sistemático y organizado mediante el cual el personal adquiere conocimientos, desarrolla habilidades y modifica actitudes en función de objetivos definidos del puesto (Chiavenato, 2017).'
+            },
+            {
+                claves: ['productividad', 'productividad empresarial'],
+                definicion: 'Relación cuantitativa y cualitativa entre los bienes o servicios producidos y los recursos utilizados en el proceso operativo, reflejando la eficiencia y eficacia organizacional (Koontz & Weihrich, 2014).'
+            },
+            {
+                claves: ['calidad del servicio', 'calidad de servicio', 'calidad de atencion', 'calidad de atención'],
+                definicion: 'Grado de discrepancia entre las expectativas normativas de los clientes respecto al servicio y sus percepciones reales sobre la prestación recibida (Parasuraman, Zeithaml & Berry, 1988).'
+            },
+            {
+                claves: ['satisfaccion laboral', 'satisfacción laboral'],
+                definicion: 'Actitud general y sentimiento positivo que experimenta el colaborador hacia su puesto de trabajo como resultado de la valoración de sus condiciones laborales y recompensas (Robbins & Judge, 2017).'
+            },
+            {
+                claves: ['motivacion', 'motivación'],
+                definicion: 'Conjunto de impulsos internos y estímulos externos que activan, dirigen y mantienen la conducta del trabajador hacia la consecución de metas organizacionales (Herzberg, 2003).'
+            },
+            {
+                claves: ['gestion administrativa', 'gestión administrativa', 'gestion', 'gestión'],
+                definicion: 'Proceso integral de planificar, organizar, dirigir y controlar el uso óptimo de los recursos humanos, financieros y materiales para alcanzar los objetivos institucionales (Koontz, Weihrich & Cannice, 2016).'
+            },
+            {
+                claves: ['marketing', 'marketing digital', 'publicidad'],
+                definicion: 'Proceso social y administrativo mediante el cual las organizaciones crean valor para los clientes y establecen relaciones sólidas con ellos para captar valor a cambio (Kotler & Armstrong, 2018).'
+            },
+            {
+                claves: ['rentabilidad', 'gestion financiera', 'gestión financiera'],
+                definicion: 'Capacidad de una entidad económica para generar utilidades o excedentes financieros en relación con el capital invertido, los activos empleados y el volumen de ventas (Gitman & Zutter, 2016).'
+            }
+        ];
+
+        function generarDefinicionAuto(varNombre) {
+            const vMin = normalizarTexto(varNombre, false, false)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            for (const item of BANCO_DEFINICIONES_VAR) {
+                if (item.claves.some(c => vMin.includes(c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))) {
+                    return item.definicion;
+                }
+            }
+
+            const vCap = normalizarTexto(varNombre, true, false);
+            return `${vCap} se define como el conjunto sistemático de procesos, dimensiones y factores operativos que determinan el comportamiento y los resultados organizacionales dentro de la unidad de análisis (Robbins & Coulter, 2018; Bernal, 2016).`;
+        }
+
+        // BASE DE CONOCIMIENTO DE INDICADORES OBSERVABLES POR DIMENSIÓN (RIGOR TESIS UNASAM)
+        const BANCO_INDICADORES_DIM = [
+            {
+                claves: ['liderazgo', 'directivo', 'direccion', 'dirección', 'influencia idealizada'],
+                indicadores: [
+                    'Toma de decisiones oportuna y participativa',
+                    'Orientación y guía al equipo de trabajo',
+                    'Delegación efectiva de responsabilidades',
+                    'Resolución constructiva de conflictos',
+                    'Inspiración y ejemplo hacia el cumplimiento de metas'
+                ]
+            },
+            {
+                claves: ['comunicacion', 'comunicación', 'informacion', 'información'],
+                indicadores: [
+                    'Fluidez en los canales formales de comunicación',
+                    'Claridad en la transmisión de directivas y funciones',
+                    'Escucha activa entre jefatura y colaboradores',
+                    'Retroalimentación oportuna sobre el desempeño',
+                    'Coordinación interáreas e intercambio de información'
+                ]
+            },
+            {
+                claves: ['motivacion', 'motivación', 'incentivo', 'reconocimiento'],
+                indicadores: [
+                    'Reconocimiento al mérito y logros alcanzados',
+                    'Oportunidades de crecimiento y línea de carrera',
+                    'Compromiso e identificación institucional',
+                    'Satisfacción con las condiciones laborales',
+                    'Disposición proactiva frente a nuevos retos'
+                ]
+            },
+            {
+                claves: ['productividad', 'eficiencia', 'rendimiento'],
+                indicadores: [
+                    'Cumplimiento de cuotas y metas establecidas',
+                    'Optimización de tiempos y recursos asignados',
+                    'Volumen de producción o atenciones por jornada',
+                    'Reducción de errores y reprocesos operativos',
+                    'Iniciativa para agilizar los flujos de trabajo'
+                ]
+            },
+            {
+                claves: ['calidad', 'servicio', 'atencion', 'atención'],
+                indicadores: [
+                    'Cortesía, empatía y trato cordial al usuario',
+                    'Rapidez y oportunidad en la atención brindada',
+                    'Cumplimiento de estándares y protocolos de servicio',
+                    'Capacidad de respuesta ante reclamos o incidencias',
+                    'Grado de satisfacción percibida por el cliente'
+                ]
+            },
+            {
+                claves: ['trabajo en equipo', 'cooperacion', 'cooperación', 'colaboracion', 'colaboración'],
+                indicadores: [
+                    'Apoyo mutuo entre compañeros de área',
+                    'Sinergia para el logro de objetivos comunes',
+                    'Respeto a la diversidad de opiniones',
+                    'Distribución equitativa de la carga laboral',
+                    'Integración y cohesión grupal en el entorno laboral'
+                ]
+            },
+            {
+                claves: ['competencia', 'competencias', 'dominio'],
+                indicadores: [
+                    'Claridad en los objetivos asignados',
+                    'Desarrollo continuo de habilidades técnicas',
+                    'Motivación por el aprendizaje permanente',
+                    'Resolución autónoma de problemas operativos',
+                    'Autoevaluación y mejora continua'
+                ]
+            },
+            {
+                claves: ['actitud', 'comportamiento', 'conducta', 'disposicion', 'disposición'],
+                indicadores: [
+                    'Disposición favorable para el cambio organizacional',
+                    'Proactividad e iniciativa en sus funciones',
+                    'Responsabilidad asumida frente a los resultados',
+                    'Compromiso laboral y sentido de pertenencia',
+                    'Actitud positiva ante situaciones de dificultad'
+                ]
+            },
+            {
+                claves: ['capacidad', 'habilidad', 'habilidades', 'destreza'],
+                indicadores: [
+                    'Capacidad para aplicar conocimientos en la práctica',
+                    'Eficiencia demostrada en el desempeño diario',
+                    'Adaptabilidad a nuevas responsabilidades y entornos',
+                    'Manejo efectivo del tiempo y prioridades',
+                    'Creatividad e innovación en la ejecución de tareas'
+                ]
+            },
+            {
+                claves: ['metas', 'objetivos', 'resultados', 'planificacion', 'planificación'],
+                indicadores: [
+                    'Claridad de las metas individuales y grupales',
+                    'Porcentaje de cumplimiento de objetivos trazados',
+                    'Orientación constante hacia los resultados',
+                    'Capacidad para planificar actividades diarias',
+                    'Seguimiento y evaluación periódica de avances'
+                ]
+            },
+            {
+                claves: ['tareas', 'funciones', 'puntualidad', 'cumplimiento'],
+                indicadores: [
+                    'Cumplimiento oportuno de las funciones del puesto',
+                    'Puntualidad y asistencia regular a la jornada',
+                    'Orden y precisión en la entrega de informes o labores',
+                    'Apego a las normas y reglamentos internos',
+                    'Adaptabilidad y flexibilidad operativa'
+                ]
+            },
+            {
+                claves: ['cultura', 'valores', 'identidad', 'adaptabilidad'],
+                indicadores: [
+                    'Apropiación de la misión, visión y valores institucionales',
+                    'Práctica cotidiana de normas y hábitos compartidos',
+                    'Sentido de identidad y orgullo organizacional',
+                    'Apertura a la innovación y mejora de procesos',
+                    'Coherencia ética en el actuar laboral'
+                ]
+            },
+            {
+                claves: ['capacitacion', 'capacitación', 'formacion', 'formación', 'desarrollo profesional'],
+                indicadores: [
+                    'Detección oportuna de necesidades de capacitación',
+                    'Pertinencia temática de los talleres recibidos',
+                    'Transferencia de lo aprendido al puesto de trabajo',
+                    'Actualización en herramientas y metodologías',
+                    'Evaluación del impacto formativo en el rendimiento'
+                ]
+            },
+            {
+                claves: ['rentabilidad', 'financiero', 'ingresos', 'costos'],
+                indicadores: [
+                    'Margen de utilidad operativa alcanzada',
+                    'Control y racionalización de costos y gastos',
+                    'Retorno sobre la inversión realizada',
+                    'Crecimiento sostenido en ventas o ingresos',
+                    'Liquidez y solvencia para obligaciones corrientes'
+                ]
+            }
+        ];
+
+        function generarIndicadoresIA(dimNombre, idxDim = 0) {
+            const dMin = normalizarTexto(dimNombre, false, false)
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+            // 1. Buscar coincidencia semántica en el banco especializado de Administración
+            for (const entrada of BANCO_INDICADORES_DIM) {
+                if (entrada.claves.some(c => dMin.includes(c.normalize('NFD').replace(/[\u0300-\u036f]/g, '')))) {
+                    return entrada.indicadores;
+                }
+            }
+
+            // 2. Fallback analítico diferenciado por posición de dimensión (sin repetir la misma plantilla)
+            const dLim = normalizarTexto(dimNombre, false, false);
+            const bancosVariados = [
+                [
+                    `Claridad de criterios y lineamientos en ${dLim}`,
+                    `Aplicación práctica de ${dLim} en las actividades diarias`,
+                    `Frecuencia de ejecución adecuada de ${dLim}`,
+                    `Capacidad de respuesta ante incidencias en ${dLim}`,
+                    `Evaluación periódica y mejora de ${dLim}`
+                ],
+                [
+                    `Dominio técnico y operativo respecto a ${dLim}`,
+                    `Oportunidad y rapidez en la gestión de ${dLim}`,
+                    `Optimización de recursos vinculados a ${dLim}`,
+                    `Articulación entre áreas para fortalecer ${dLim}`,
+                    `Cumplimiento de estándares de calidad en ${dLim}`
+                ],
+                [
+                    `Grado de compromiso del personal con ${dLim}`,
+                    `Consistencia y continuidad en la práctica de ${dLim}`,
+                    `Identificación de brechas y oportunidades en ${dLim}`,
+                    `Impacto observable de ${dLim} en los resultados del área`,
+                    `Sostenibilidad y retroalimentación sobre ${dLim}`
+                ]
+            ];
+            return bancosVariados[idxDim % bancosVariados.length];
+        }
+
+        // ACTUALIZACIÓN GLOBAL DE LOS 5 MÓDULOS
+        function actualizarTodo(notificar = false) {
+            const varsXValidas = app.varsX
+                .map(v => ({
+                    nombre: normalizarTexto(v.nombre, false, false),
+                    nombreCap: normalizarTexto(v.nombre, true, false),
+                    dims: parsearDims(v.dimensiones)
+                }))
+                .filter(v => v.nombre.length > 0);
+
+            const varYRaw = document.getElementById('inputVarY').value;
+            const varY = normalizarTexto(varYRaw, false, false);
+            const varYCap = normalizarTexto(varYRaw, true, false);
+            const dimsY = parsearDims(document.getElementById('inputDimsY').value);
+
+            const org = normalizarTexto(document.getElementById('inputOrganizacion').value, false, true);
+            const pob = normalizarTexto(document.getElementById('inputPoblacion').value, false, false);
+            const geo = normalizarTexto(document.getElementById('inputGeografia').value, false, true);
+            const anio = sanitizarEntradaCruda(document.getElementById('inputAnio').value).replace(/[^0-9\-–]/g, '');
+
+            const estilo = document.getElementById('estiloEspecificas').value;
+            const idxCon = parseInt(document.getElementById('conectorPrincipal').value || '0', 10);
+            const conector = CONECTORES[app.alcance][idxCon] || CONECTORES[app.alcance][0];
+
+            document.getElementById('etiquetaAlcance').innerText =
+                `Alcance ${app.alcance} • Diseño ${app.estructura}`;
+
+            if (varsXValidas.length === 0 || !varY) {
+                document.getElementById('contenedorOpcionesTitulo').innerHTML =
+                    `<p class="text-xs text-slate-500 italic">Ingresa al menos la Variable 1 y la Variable 2 en la Ventana 1 para generar las propuestas.</p>`;
+                return;
+            }
+
+            // Delimitación espacio-temporal
+            let delim = '';
+            if (pob && org) {
+                const pLimpia = pob.replace(/^(en\s+)/i, '');
+                const oLimpia = org.replace(/^(de\s+|en\s+)/i, '');
+                delim += ` en ${pLimpia} de ${oLimpia}`;
+            } else if (pob) {
+                delim += ` en ${pob.replace(/^(en\s+)/i, '')}`;
+            } else if (org) {
+                delim += ` en ${org.replace(/^(de\s+|en\s+)/i, '')}`;
+            }
+            if (geo) delim += `, ${geo}`;
+            if (anio) delim += `, ${anio}`;
+
+            // 1. GENERACIÓN DE 3 OPCIONES DE TÍTULO
+            const artY = conArticulo(varY);
+            let opciones = [];
+
+            if (app.alcance === 'correlacional') {
+                if (varsXValidas.length === 1) {
+                    const x = varsXValidas[0].nombre;
+                    opciones = [
+                        { tipo: 'Opción 1 • Formal directa (UNASAM)', texto: pulirOracionFinal(`${normalizarTexto(x, true, false)} y su relación con ${artY}${delim}`) },
+                        { tipo: 'Opción 2 • Enfoque relacional analítico', texto: pulirOracionFinal(`${conector.sustantivo} entre ${conArticulo(x)} y ${artY}${delim}`) },
+                        { tipo: 'Opción 3 • Sintética organizacional', texto: pulirOracionFinal(`Grado de ${conector.sustantivo.toLowerCase()} entre ${conArticulo(x)} y ${artY}${delim}`) }
+                    ];
+                } else {
+                    const nombresX = varsXValidas.map(v => v.nombre);
+                    const unionArtX = unirListaConY(nombresX, true);
+                    const unionSinArtX = normalizarTexto(unirListaConY(nombresX, false), true, false);
+                    opciones = [
+                        { tipo: 'Opción 1 • Relacional multivariada', texto: pulirOracionFinal(`${conector.sustantivo} de ${unionArtX} con ${artY}${delim}`) },
+                        { tipo: 'Opción 2 • Formal directa multivariada', texto: pulirOracionFinal(`${unionSinArtX} y su relación con ${artY}${delim}`) },
+                        { tipo: 'Opción 3 • Asociación múltiple', texto: pulirOracionFinal(`Grado de asociación de ${unionArtX} con ${artY}${delim}`) }
+                    ];
+                }
+            } else {
+                if (varsXValidas.length === 1) {
+                    const x = varsXValidas[0].nombre;
+                    opciones = [
+                        { tipo: 'Opción 1 • Explicativa estándar (UNASAM)', texto: pulirOracionFinal(`${conector.sustantivo} ${deConArticulo(x)} en ${artY}${delim}`) },
+                        { tipo: 'Opción 2 • Impacto organizacional', texto: pulirOracionFinal(`Impacto ${deConArticulo(x)} en ${artY}${delim}`) },
+                        { tipo: 'Opción 3 • Efecto causal directo', texto: pulirOracionFinal(`Efecto ${deConArticulo(x)} sobre ${artY}${delim}`) }
+                    ];
+                } else {
+                    const bloqueDeX = varsXValidas.map((v, i) => i === 0 ? deConArticulo(v.nombre) : conArticulo(v.nombre));
+                    const cadenaX = bloqueDeX.length === 2
+                        ? `${bloqueDeX[0]} y ${bloqueDeX[1]}`
+                        : `${bloqueDeX.slice(0, -1).join(', ')} y ${bloqueDeX[bloqueDeX.length - 1]}`;
+                    opciones = [
+                        { tipo: 'Opción 1 • Explicativa multivariada', texto: pulirOracionFinal(`${conector.sustantivo} ${cadenaX} en ${artY}${delim}`) },
+                        { tipo: 'Opción 2 • Impacto de factores múltiples', texto: pulirOracionFinal(`Impacto ${cadenaX} en ${artY}${delim}`) },
+                        { tipo: 'Opción 3 • Efecto causal conjunto', texto: pulirOracionFinal(`Efecto ${cadenaX} sobre ${artY}${delim}`) }
+                    ];
+                }
+            }
+
+            app.titulosGenerados = opciones;
+            if (app.tituloSeleccionadoIdx >= opciones.length) app.tituloSeleccionadoIdx = 0;
+            renderizarOpcionesTitulo();
+
+            // 2. POH (PROBLEMAS, OBJETIVOS E HIPÓTESIS)
+            let pGen = '', oGen = '', hGen = '', hNula = '';
+            let hGenMatriz = ''; // Primera persona, afirmación, presente
+            let pEsp = [], oEsp = [], hEsp = [], filasMatriz = [];
+
+            if (varsXValidas.length === 1) {
+                const xObj = varsXValidas[0];
+                const artX = conArticulo(xObj.nombre);
+
+                if (app.alcance === 'correlacional') {
+                    pGen = pulirOracionFinal(`¿De qué manera ${artX} ${conector.frasePreg} ${artY}${delim}?`);
+                    oGen = pulirOracionFinal(`${conector.verboInf} ${artX} y ${artY}${delim}.`);
+                    hGen = pulirOracionFinal(`Existe una relación directa y significativa entre ${artX} y ${artY}${delim}.`);
+                    hNula = pulirOracionFinal(`Hipótesis nula (H0): No existe una relación significativa entre ${artX} y ${artY}${delim}.`);
+                    hGenMatriz = pulirOracionFinal(`Afirmamos que ${artX} ${conector.frasePreg} de manera directa y significativa ${artY}${delim}.`);
+                } else {
+                    pGen = pulirOracionFinal(`¿De qué manera ${artX} ${conector.frasePreg} ${artY}${delim}?`);
+                    oGen = pulirOracionFinal(`${conector.verboInf} ${artX} en ${artY}${delim}.`);
+                    hGen = pulirOracionFinal(`${normalizarTexto(artX, true, false)} ${conector.frasePreg} de manera directa y significativa ${artY}${delim}.`);
+                    hNula = pulirOracionFinal(`Hipótesis nula (H0): ${normalizarTexto(artX, true, false)} no ${conector.frasePreg} de manera significativa ${artY}${delim}.`);
+                    hGenMatriz = pulirOracionFinal(`Sostenemos que ${artX} ${conector.frasePreg} de manera directa y significativa ${artY}${delim}.`);
+                }
+
+                const dimsX = xObj.dims.length > 0 ? xObj.dims : [`dimensión 1 de ${xObj.nombre}`, `dimensión 2 de ${xObj.nombre}`];
+                const girosPreg = ['¿De qué manera', '¿En qué medida', '¿Cuál es el grado en que', '¿Cómo'];
+                const verbosObj = app.alcance === 'correlacional'
+                    ? ['Establecer la relación entre', 'Determinar la asociación entre', 'Identificar el vínculo entre', 'Evaluar la relación entre']
+                    : ['Determinar la influencia de', 'Analizar la incidencia de', 'Evaluar el efecto de', 'Establecer la influencia de'];
+
+                dimsX.forEach((dX, i) => {
+                    const artDX = conArticulo(dX);
+                    const giro = girosPreg[i % girosPreg.length];
+                    const verbo = verbosObj[i % verbosObj.length];
+
+                    let destinoTexto = artY;
+                    let cruceDetalle = `Dim. X: ${normalizarTexto(dX, true, false)} → Var. Y: ${varYCap}`;
+
+                    if (estilo === 'cruce' && dimsY.length > 0) {
+                        const dY = dimsY[i % dimsY.length];
+                        destinoTexto = conArticulo(dY);
+                        cruceDetalle = `Dim. X: ${normalizarTexto(dX, true, false)} ↔ Dim. Y: ${normalizarTexto(dY, true, false)}`;
+                    }
+
+                    const p = pulirOracionFinal(`${giro} ${artDX} ${conector.frasePreg} ${destinoTexto}${delim}?`);
+                    const o = app.alcance === 'correlacional'
+                        ? pulirOracionFinal(`${verbo} ${artDX} y ${destinoTexto}${delim}.`)
+                        : pulirOracionFinal(`${verbo} ${artDX} en ${destinoTexto}${delim}.`);
+                    const h = app.alcance === 'correlacional'
+                        ? pulirOracionFinal(`Existe una relación significativa entre ${artDX} y ${destinoTexto}${delim}.`)
+                        : pulirOracionFinal(`${normalizarTexto(artDX, true, false)} ${conector.frasePreg} de manera significativa ${destinoTexto}${delim}.`);
+
+                    const hMat = pulirOracionFinal(`Afirmamos que ${artDX} ${conector.frasePreg} de manera significativa ${destinoTexto}${delim}.`);
+
+                    pEsp.push(p);
+                    oEsp.push(o);
+                    hEsp.push(h);
+                    filasMatriz.push({ p, o, hMat, varInfo: cruceDetalle });
+                });
+
+            } else {
+                const nombresX = varsXValidas.map(v => v.nombre);
+                const unionArtX = unirListaConY(nombresX, true);
+
+                if (app.alcance === 'correlacional') {
+                    pGen = pulirOracionFinal(`¿De qué manera ${unionArtX} se relacionan con ${artY}${delim}?`);
+                    oGen = pulirOracionFinal(`Determinar la relación de ${unionArtX} con ${artY}${delim}.`);
+                    hGen = pulirOracionFinal(`Existe una relación significativa de ${unionArtX} con ${artY}${delim}.`);
+                    hNula = pulirOracionFinal(`Hipótesis nula (H0): No existe una relación significativa de ${unionArtX} con ${artY}${delim}.`);
+                    hGenMatriz = pulirOracionFinal(`Afirmamos que ${unionArtX} se relacionan de manera significativa con ${artY}${delim}.`);
+                } else {
+                    const bloqueDeX = varsXValidas.map((v, i) => i === 0 ? deConArticulo(v.nombre) : conArticulo(v.nombre));
+                    const cadenaX = bloqueDeX.length === 2
+                        ? `${bloqueDeX[0]} y ${bloqueDeX[1]}`
+                        : `${bloqueDeX.slice(0, -1).join(', ')} y ${bloqueDeX[bloqueDeX.length - 1]}`;
+                    pGen = pulirOracionFinal(`¿De qué manera ${unionArtX} influyen en ${artY}${delim}?`);
+                    oGen = pulirOracionFinal(`Determinar la influencia ${cadenaX} en ${artY}${delim}.`);
+                    hGen = pulirOracionFinal(`${normalizarTexto(unionArtX, true, false)} influyen de manera significativa en ${artY}${delim}.`);
+                    hNula = pulirOracionFinal(`Hipótesis nula (H0): ${normalizarTexto(unionArtX, true, false)} no influyen significativamente en ${artY}${delim}.`);
+                    hGenMatriz = pulirOracionFinal(`Sostenemos que ${unionArtX} influyen de manera significativa en ${artY}${delim}.`);
+                }
+
+                const verbosM = app.alcance === 'correlacional'
+                    ? ['Establecer la relación entre', 'Determinar la asociación entre', 'Identificar el vínculo entre', 'Evaluar la relación entre']
+                    : ['Determinar la influencia de', 'Analizar la incidencia de', 'Evaluar el efecto de', 'Establecer la influencia de'];
+
+                varsXValidas.forEach((vObj, i) => {
+                    const artVX = conArticulo(vObj.nombre);
+                    const verbo = verbosM[i % verbosM.length];
+                    const p = pulirOracionFinal(`¿De qué manera ${artVX} ${conector.frasePreg} ${artY}${delim}?`);
+                    const o = app.alcance === 'correlacional'
+                        ? pulirOracionFinal(`${verbo} ${artVX} y ${artY}${delim}.`)
+                        : pulirOracionFinal(`${verbo} ${artVX} en ${artY}${delim}.`);
+                    const h = app.alcance === 'correlacional'
+                        ? pulirOracionFinal(`Existe una relación directa y significativa entre ${artVX} y ${artY}${delim}.`)
+                        : pulirOracionFinal(`${normalizarTexto(artVX, true, false)} ${conector.frasePreg} de manera significativa ${artY}${delim}.`);
+                    const hMat = pulirOracionFinal(`Afirmamos que ${artVX} ${conector.frasePreg} de manera significativa ${artY}${delim}.`);
+
+                    pEsp.push(p);
+                    oEsp.push(o);
+                    hEsp.push(h);
+                    filasMatriz.push({ p, o, hMat, varInfo: `Variable X${i + 1}: ${vObj.nombreCap}` });
+                });
+            }
+
+            // Renderizar POH en Ventana 2
+            document.getElementById('outProblemaGen').innerText = pGen;
+            document.getElementById('outObjetivoGen').innerText = oGen;
+            document.getElementById('outHipotesisGen').innerText = hGen;
+            document.getElementById('outHipotesisNula').innerText = hNula;
+
+            document.getElementById('outProblemasEsp').innerHTML = pEsp.map((p, i) => `
+                <li class="bg-white p-3 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <span class="text-[11px] font-bold bg-unasam-navy text-white px-2 py-0.5 rounded shrink-0 mt-0.5">PE${i + 1}</span>
+                    <span class="leading-relaxed">${p}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('outObjetivosEsp').innerHTML = oEsp.map((o, i) => `
+                <li class="bg-white p-3 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <span class="text-[11px] font-bold bg-unasam-blue text-white px-2 py-0.5 rounded shrink-0 mt-0.5">OE${i + 1}</span>
+                    <span class="leading-relaxed">${o}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('outHipotesisEsp').innerHTML = hEsp.map((h, i) => `
+                <li class="bg-white p-3 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                    <span class="text-[11px] font-bold bg-unasam-gold text-unasam-dark px-2 py-0.5 rounded shrink-0 mt-0.5">HE${i + 1}</span>
+                    <span class="leading-relaxed">${h}</span>
+                </li>
+            `).join('');
+
+            // 3. TABLA DE OPERACIONALIZACIÓN DE VARIABLES (VENTANA 3)
+            renderizarOperacionalizacion(varsXValidas, { nombre: varY, nombreCap: varYCap, dims: dimsY });
+
+            // 4. MATRIZ DE CONSISTENCIA (VENTANA 4)
+            renderizarMatrizConsistencia(pGen, oGen, hGenMatriz, varsXValidas, varYCap, dimsY, filasMatriz, pob);
+
+            // 5. MODELO GRÁFICO SVG (VENTANA 5)
+            renderizarModeloGrafico(varsXValidas, { nombreCap: varYCap, dims: dimsY });
+
+            if (notificar) {
+                mostrarToast('Proyecto actualizado en todas las ventanas');
+            }
+        }
+
+        // RENDERIZAR TABLA DE OPERACIONALIZACIÓN APA 7
+        function renderizarOperacionalizacion(varsXValidas, varYObj) {
+            const tbody = document.getElementById('cuerpoOperacionalizacion');
+            const todasVars = [];
+
+            varsXValidas.forEach((vx) => {
+                const def = generarDefinicionAuto(vx.nombre);
+                const dims = vx.dims.length > 0 ? vx.dims : [`Dimensión 1 de ${vx.nombre}`, `Dimensión 2 de ${vx.nombre}`];
+                todasVars.push({ nombre: vx.nombreCap, definicion: def, dims });
+            });
+
+            const defY = generarDefinicionAuto(varYObj.nombre);
+            const dimsYLista = varYObj.dims.length > 0 ? varYObj.dims : [`Dimensión 1 de ${varYObj.nombre}`, `Dimensión 2 de ${varYObj.nombre}`];
+            todasVars.push({ nombre: varYObj.nombreCap, definicion: defY, dims: dimsYLista });
+
+            let html = '';
+            todasVars.forEach((vObj, vIdx) => {
+                const totalFilas = vObj.dims.length;
+                vObj.dims.forEach((dim, dIdx) => {
+                    const esUltimaFilaVar = dIdx === totalFilas - 1;
+                    const bordeFila = esUltimaFilaVar && vIdx < todasVars.length - 1 ? 'border-b border-slate-400' : '';
+                    const indicadores = generarIndicadoresIA(dim, dIdx);
+
+                    html += `<tr class="${bordeFila} hover:bg-slate-50/70">`;
+                    if (dIdx === 0) {
+                        html += `
+                            <td rowspan="${totalFilas}" class="py-4 px-3 align-middle text-center font-bold text-slate-900">
+                                ${vObj.nombre}
+                            </td>
+                            <td rowspan="${totalFilas}" contenteditable="true" class="py-4 px-3 align-middle text-justify leading-relaxed text-slate-700 outline-none focus:bg-unasam-goldLight/40">
+                                ${vObj.definicion}
+                            </td>
+                        `;
+                    }
+                    html += `
+                        <td class="py-3 px-3 align-middle text-center font-medium text-slate-800">
+                            ${normalizarTexto(dim, true, false)}
+                        </td>
+                        <td contenteditable="true" class="py-3 px-3 align-middle text-slate-700 outline-none focus:bg-unasam-goldLight/30">
+                            <ul class="space-y-1">
+                                ${indicadores.map(ind => `<li>${ind}</li>`).join('')}
+                            </ul>
+                        </td>
+                    </tr>`;
+                });
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        // RENDERIZAR MATRIZ DE CONSISTENCIA (1RA PERSONA, AFIRMACIÓN, PRESENTE)
+        function renderizarMatrizConsistencia(pGen, oGen, hGenMatriz, varsXValidas, varYCap, dimsY, filasMatriz, pob) {
+            const listaVarsHTML = varsXValidas.map((v, i) => `<div><strong>X${i + 1}:</strong> ${v.nombreCap}</div>`).join('')
+                + `<div class="mt-1"><strong>Y:</strong> ${varYCap}</div>`;
+
+            let htmlMatriz = `
+                <tr class="bg-unasam-light/50 font-medium">
+                    <td class="p-2.5 border-r border-slate-300 align-top">
+                        <span class="text-[10px] font-bold text-unasam-navy block mb-1">Problema general:</span>
+                        ${pGen}
+                    </td>
+                    <td class="p-2.5 border-r border-slate-300 align-top">
+                        <span class="text-[10px] font-bold text-unasam-blue block mb-1">Objetivo general:</span>
+                        ${oGen}
+                    </td>
+                    <td class="p-2.5 border-r border-slate-300 align-top">
+                        <span class="text-[10px] font-bold text-unasam-goldDark block mb-1">Hipótesis general (1ra persona):</span>
+                        ${hGenMatriz}
+                    </td>
+                    <td class="p-2.5 border-r border-slate-300 align-top bg-white">
+                        ${listaVarsHTML}
+                    </td>
+                    <td class="p-2.5 align-top bg-slate-50 text-[10px] space-y-1">
+                        <div><strong>Tipo:</strong> Aplicada</div>
+                        <div><strong>Enfoque:</strong> Cuantitativo</div>
+                        <div><strong>Nivel:</strong> ${normalizarTexto(app.alcance, true, false)}</div>
+                        <div><strong>Diseño:</strong> No experimental, transversal</div>
+                        <div><strong>Población:</strong> ${pob || 'Unidad de análisis'}</div>
+                    </td>
+                </tr>
+            `;
+
+            filasMatriz.forEach((f, i) => {
+                htmlMatriz += `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-2.5 border-r border-slate-200 align-top"><strong>PE${i + 1}:</strong> ${f.p}</td>
+                        <td class="p-2.5 border-r border-slate-200 align-top"><strong>OE${i + 1}:</strong> ${f.o}</td>
+                        <td class="p-2.5 border-r border-slate-200 align-top"><strong>HE${i + 1}:</strong> ${f.hMat}</td>
+                        <td class="p-2.5 border-r border-slate-200 align-top text-slate-600">${f.varInfo}</td>
+                        <td class="p-2.5 align-top text-slate-500 text-[10px]">
+                            Técnica: Encuesta<br>
+                            Instrumento: Cuestionario Likert
+                        </td>
+                    </tr>
+                `;
+            });
+
+            document.getElementById('cuerpoMatriz').innerHTML = htmlMatriz;
+        }
+
+        // RENDERIZAR MODELO GRÁFICO SVG
+        function renderizarModeloGrafico(varsXValidas, varYObj) {
+            const contenedor = document.getElementById('contenedorModeloSVG');
+            const leyenda = document.getElementById('leyendaModeloGrafico');
+
+            const esCorr = app.alcance === 'correlacional';
+            const dimsX = varsXValidas.length === 1
+                ? (varsXValidas[0].dims.length > 0 ? varsXValidas[0].dims : ['Dimensión 1', 'Dimensión 2', 'Dimensión 3'])
+                : varsXValidas.map(v => v.nombreCap);
+
+            const dimsY = varYObj.dims.length > 0 ? varYObj.dims : ['Dimensión 1', 'Dimensión 2', 'Dimensión 3'];
+            const maxFilas = Math.max(dimsX.length, dimsY.length, 3);
+            const altoSVG = Math.max(330, maxFilas * 68 + 90);
+            const centroY = altoSVG / 2;
+
+            const tituloX = varsXValidas.length === 1 ? varsXValidas[0].nombreCap : 'Variables Independientes (X)';
+            const tituloY = varYObj.nombreCap;
+
+            let svg = `<svg id="svgModeloTesis" viewBox="0 0 820 ${altoSVG}" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <marker id="flechaAzul" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L9,3 z" fill="#002B5B" />
+                    </marker>
+                    <marker id="flechaAzulInicio" markerWidth="10" markerHeight="10" refX="1" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M9,0 L9,6 L0,3 z" fill="#002B5B" />
+                    </marker>
+                    <marker id="flechaDorada" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L0,6 L8,3 z" fill="#AA8A23" />
+                    </marker>
+                </defs>
+                <rect x="0" y="0" width="820" height="${altoSVG}" rx="16" fill="#FFFFFF" />
+            `;
+
+            // Dimensiones X (Izquierda)
+            dimsX.forEach((d, i) => {
+                const yPos = 55 + i * ((altoSVG - 110) / Math.max(dimsX.length - 1, 1));
+                const yBox = dimsX.length === 1 ? centroY - 20 : yPos - 20;
+                const label = normalizarTexto(d, true, false).slice(0, 26);
+
+                svg += `
+                    <rect x="24" y="${yBox}" width="165" height="40" rx="8" fill="#EBF3FA" stroke="#004A99" stroke-width="1.5" />
+                    <text x="106" y="${yBox + 24}" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#002B5B" text-anchor="middle">${label}</text>
+                    <line x1="189" y1="${yBox + 20}" x2="232" y2="${centroY}" stroke="#004A99" stroke-width="1.4" />
+                    <circle cx="208" cy="${(yBox + 20 + centroY) / 2}" r="11" fill="#D4AF37" />
+                    <text x="208" y="${(yBox + 20 + centroY) / 2 + 4}" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0A192F" text-anchor="middle">H${i + 1}</text>
+                `;
+            });
+
+            // Caja Central Variable 1 (X)
+            svg += `
+                <rect x="235" y="${centroY - 42}" width="145" height="84" rx="12" fill="#002B5B" stroke="#D4AF37" stroke-width="2.5" />
+                <text x="307" y="${centroY - 12}" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#D4AF37" text-anchor="middle">VARIABLE 1 (X)</text>
+                <text x="307" y="${centroY + 10}" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">${tituloX.slice(0, 20)}</text>
+            `;
+
+            // Flecha Central HG
+            const markerStart = esCorr ? 'marker-start="url(#flechaAzulInicio)"' : '';
+            svg += `
+                <line x1="386" y1="${centroY}" x2="434" y2="${centroY}" stroke="#002B5B" stroke-width="2.5" ${markerStart} marker-end="url(#flechaAzul)" />
+                <rect x="394" y="${centroY - 26}" width="32" height="18" rx="5" fill="#FBF6E3" stroke="#D4AF37" stroke-width="1.2" />
+                <text x="410" y="${centroY - 14}" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#002B5B" text-anchor="middle">HG</text>
+            `;
+
+            // Caja Central Variable 2 (Y)
+            svg += `
+                <rect x="440" y="${centroY - 42}" width="145" height="84" rx="12" fill="#004A99" stroke="#D4AF37" stroke-width="2.5" />
+                <text x="512" y="${centroY - 12}" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#D4AF37" text-anchor="middle">VARIABLE 2 (Y)</text>
+                <text x="512" y="${centroY + 10}" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">${tituloY.slice(0, 20)}</text>
+            `;
+
+            // Dimensiones Y (Derecha)
+            dimsY.forEach((d, i) => {
+                const yPos = 55 + i * ((altoSVG - 110) / Math.max(dimsY.length - 1, 1));
+                const yBox = dimsY.length === 1 ? centroY - 20 : yPos - 20;
+                const label = normalizarTexto(d, true, false).slice(0, 26);
+
+                svg += `
+                    <line x1="585" y1="${centroY}" x2="631" y2="${yBox + 20}" stroke="#AA8A23" stroke-width="1.4" marker-end="url(#flechaDorada)" />
+                    <rect x="631" y="${yBox}" width="165" height="40" rx="8" fill="#FBF6E3" stroke="#D4AF37" stroke-width="1.5" />
+                    <text x="713" y="${yBox + 24}" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#002B5B" text-anchor="middle">${label}</text>
+                `;
+            });
+
+            svg += `</svg>`;
+            contenedor.innerHTML = svg;
+
+            leyenda.innerHTML = esCorr
+                ? `<strong>Interpretación Correlacional:</strong> La flecha bidireccional (<strong>HG</strong>) representa la asociación mutua entre <em>${tituloX}</em> y <em>${tituloY}</em>, mientras que <strong>H1, H2, H3...</strong> ilustran el contraste específico por dimensiones.`
+                : `<strong>Interpretación Explicativa:</strong> La flecha unidireccional (<strong>HG</strong>) expresa la influencia causal de <em>${tituloX}</em> sobre <em>${tituloY}</em>, desagregada en las hipótesis específicas <strong>H1, H2, H3...</strong>`;
+        }
+
+        function descargarModeloSVG() {
+            const svgEl = document.getElementById('svgModeloTesis');
+            if (!svgEl) return;
+            const serializer = new XMLSerializer();
+            const source = serializer.serializeToString(svgEl);
+            const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const enlace = document.createElement('a');
+            enlace.href = url;
+            enlace.download = 'modelo_grafico_tesis_unasam.svg';
+            document.body.appendChild(enlace);
+            enlace.click();
+            document.body.removeChild(enlace);
+            URL.revokeObjectURL(url);
+            mostrarToast('Modelo gráfico descargado en formato SVG');
+        }
+
+        function renderizarOpcionesTitulo() {
+            const cont = document.getElementById('contenedorOpcionesTitulo');
+            const sem = document.getElementById('semaforoPalabras');
+
+            cont.innerHTML = app.titulosGenerados.map((op, idx) => {
+                const activa = idx === app.tituloSeleccionadoIdx;
+                const borde = activa
+                    ? 'border-2 border-unasam-navy bg-white shadow-xs'
+                    : 'border border-slate-200 bg-white/75 hover:bg-white';
+                const check = activa
+                    ? `<span class="text-[11px] font-semibold bg-unasam-navy text-unasam-gold px-2 py-0.5 rounded-full">Seleccionado</span>`
+                    : `<span class="text-[11px] text-slate-400">Clic para elegir</span>`;
+
+                return `
+                    <div onclick="seleccionarTitulo(${idx})" class="p-3.5 rounded-xl cursor-pointer transition ${borde}">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-bold text-unasam-blue">${op.tipo}</span>
+                            ${check}
+                        </div>
+                        <p class="font-serif text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+                            ${op.texto}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+
+            const elegido = app.titulosGenerados[app.tituloSeleccionadoIdx];
+            if (elegido) {
+                document.getElementById('matrizTitulo').innerText = elegido.texto;
+                const palabras = contarPalabras(elegido.texto);
+                if (palabras >= 12 && palabras <= 22) {
+                    sem.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full';
+                    sem.innerText = `${palabras} palabras • Extensión óptima`;
+                } else {
+                    sem.className = 'text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full';
+                    sem.innerText = `${palabras} palabras • Revisar extensión`;
+                }
+            }
+        }
+
+        function seleccionarTitulo(idx) {
+            app.tituloSeleccionadoIdx = idx;
+            renderizarOpcionesTitulo();
+            mostrarToast('Título seleccionado para el proyecto y la matriz');
+        }
+
+        // Cambiar entre ventanas independientes
+        function cambiarVentana(ventana) {
+            const ventanas = [
+                'ventanaConfig',
+                'ventanaProyecto',
+                'ventanaOperacionalizacion',
+                'ventanaMatriz',
+                'ventanaModelo',
+                'ventanaTeoria'
+            ];
+            const botones = [
+                'navBtnConfig',
+                'navBtnProyecto',
+                'navBtnOper',
+                'navBtnMatriz',
+                'navBtnModelo',
+                'navBtnTeoria'
+            ];
+
+            ventanas.forEach(v => document.getElementById(v).classList.add('hidden'));
+            botones.forEach(b => {
+                document.getElementById(b).className = 'px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-white/10 transition flex items-center gap-1.5';
+            });
+
+            const mapa = {
+                config: ['ventanaConfig', 'navBtnConfig'],
+                proyecto: ['ventanaProyecto', 'navBtnProyecto'],
+                operacionalizacion: ['ventanaOperacionalizacion', 'navBtnOper'],
+                matriz: ['ventanaMatriz', 'navBtnMatriz'],
+                modelo: ['ventanaModelo', 'navBtnModelo'],
+                teoria: ['ventanaTeoria', 'navBtnTeoria']
+            };
+
+            const [ventanaId, btnId] = mapa[ventana];
+            document.getElementById(ventanaId).classList.remove('hidden');
+            document.getElementById(btnId).className = 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-unasam-gold text-unasam-dark shadow-sm transition flex items-center gap-1.5';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Generar y navegar directamente a la ventana de resultados
+        function generarYVerResultados() {
+            actualizarTodo(true);
+            cambiarVentana('proyecto');
+        }
+
+        function copiarSoloTitulo() {
+            const elegido = app.titulosGenerados[app.tituloSeleccionadoIdx];
+            if (!elegido) return;
+            copiarPortapapeles(elegido.texto);
+            mostrarToast('Título copiado al portapapeles');
+        }
+
+        function copiarTodoWord() {
+            const elegido = app.titulosGenerados[app.tituloSeleccionadoIdx];
+            const tit = elegido ? elegido.texto : '';
+            const pG = document.getElementById('outProblemaGen').innerText;
+            const pE = Array.from(document.querySelectorAll('#outProblemasEsp li')).map(li => li.innerText.replace(/\n/g, ' ')).join('\n');
+            const oG = document.getElementById('outObjetivoGen').innerText;
+            const oE = Array.from(document.querySelectorAll('#outObjetivosEsp li')).map(li => li.innerText.replace(/\n/g, ' ')).join('\n');
+            const hG = document.getElementById('outHipotesisGen').innerText;
+            const hN = document.getElementById('outHipotesisNula').innerText;
+            const hE = Array.from(document.querySelectorAll('#outHipotesisEsp li')).map(li => li.innerText.replace(/\n/g, ' ')).join('\n');
+
+            const texto = `Universidad Nacional Santiago Antúnez de Mayolo
+Escuela Profesional de Administración
+
+Título del proyecto:
+${tit}
+
+1. Planteamiento del problema
+1.1. Problema general:
+${pG}
+
+1.2. Problemas específicos:
+${pE}
+
+2. Objetivos de la investigación
+2.1. Objetivo general:
+${oG}
+
+2.2. Objetivos específicos:
+${oE}
+
+3. Hipótesis de la investigación
+3.1. Hipótesis general:
+${hG}
+${hN}
+
+3.2. Hipótesis específicas:
+${hE}`.trim();
+
+            copiarPortapapeles(texto);
+            mostrarToast('Proyecto completo copiado para pegar en Word');
+        }
+
+        function copiarPortapapeles(texto) {
+            const area = document.createElement('textarea');
+            area.value = texto;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+        }
+
+        // Ejemplos precargados
+        function cargarEjemplo(tipo, notificar = true) {
+            app.tituloSeleccionadoIdx = 0;
+            if (tipo === 'summys') {
+                app.varsX = [
+                    { nombre: 'Clima organizacional', dimensiones: 'Liderazgo directivo, Comunicación interna, Motivación laboral' }
+                ];
+                setAlcance('correlacional');
+                setEstructura('bivariado');
+                document.getElementById('inputVarY').value = 'Desempeño laboral';
+                document.getElementById('inputDimsY').value = 'Productividad, Calidad del servicio, Trabajo en equipo';
+                document.getElementById('inputOrganizacion').value = "Pollería Summy's";
+                document.getElementById('inputPoblacion').value = 'los colaboradores';
+                document.getElementById('inputGeografia').value = 'Huaraz, Áncash';
+                document.getElementById('inputAnio').value = '2026';
+            } else if (tipo === 'coaching') {
+                app.varsX = [
+                    { nombre: 'Coaching', dimensiones: 'Competencia, Actitud, Capacidad' }
+                ];
+                setAlcance('explicativo');
+                setEstructura('bivariado');
+                document.getElementById('inputVarY').value = 'Desempeño laboral';
+                document.getElementById('inputDimsY').value = 'Metas y objetivos, Habilidades y capacidades, Tareas, funciones y comportamiento';
+                document.getElementById('inputOrganizacion').value = 'las empresas comerciales';
+                document.getElementById('inputPoblacion').value = 'los colaboradores';
+                document.getElementById('inputGeografia').value = 'Huaraz, Áncash';
+                document.getElementById('inputAnio').value = '2026';
+            } else {
+                app.varsX = [
+                    { nombre: 'Liderazgo transformacional', dimensiones: 'Influencia idealizada, Motivación inspiracional' },
+                    { nombre: 'Cultura organizacional', dimensiones: 'Valores compartidos, Adaptabilidad al cambio' },
+                    { nombre: 'Capacitación continua', dimensiones: 'Competencias técnicas, Desarrollo profesional' }
+                ];
+                setAlcance('explicativo');
+                setEstructura('multivariado');
+                document.getElementById('inputVarY').value = 'Productividad empresarial';
+                document.getElementById('inputDimsY').value = 'Eficiencia operativa, Rentabilidad, Calidad de atención';
+                document.getElementById('inputOrganizacion').value = 'las MYPES del sector servicios';
+                document.getElementById('inputPoblacion').value = 'los trabajadores administrativos';
+                document.getElementById('inputGeografia').value = 'Huaraz, Áncash';
+                document.getElementById('inputAnio').value = '2026';
+            }
+            renderizarVarsX();
+            actualizarTodo();
+            if (notificar) {
+                mostrarToast('Ejemplo cargado correctamente');
+            }
+        }
+
+        function limpiarFormulario() {
+            app.varsX = app.estructura === 'bivariado'
+                ? [{ nombre: '', dimensiones: '' }]
+                : [{ nombre: '', dimensiones: '' }, { nombre: '', dimensiones: '' }];
+            renderizarVarsX();
+            document.getElementById('inputVarY').value = '';
+            document.getElementById('inputDimsY').value = '';
+            document.getElementById('inputOrganizacion').value = '';
+            document.getElementById('inputPoblacion').value = '';
+            document.getElementById('inputGeografia').value = '';
+            document.getElementById('inputAnio').value = '';
+            actualizarTodo();
+            cambiarVentana('config');
+            mostrarToast('Formulario limpiado');
+        }
+
+        function mostrarToast(msg, alerta = false) {
+            const t = document.getElementById('toast');
+            const txt = document.getElementById('toastText');
+            txt.innerText = msg;
+            t.classList.remove('translate-y-24', 'opacity-0');
+            t.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                t.classList.remove('translate-y-0', 'opacity-100');
+                t.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
